@@ -21,6 +21,16 @@ class ViewerConfig:
 
 
 @dataclass(frozen=True)
+class DepthCameraConfig:
+    camera_name: str
+    topic: str
+    frame_id: str
+    width: int
+    height: int
+    frequency_hz: float
+
+
+@dataclass(frozen=True)
 class SimulationConfig:
     scene_path: Path
     timestep_s: float
@@ -28,6 +38,7 @@ class SimulationConfig:
     command_timeout_s: float
     control_mode: str
     viewer: ViewerConfig
+    depth_camera: DepthCameraConfig | None = None
 
 
 def _mapping(value: Any, name: str) -> dict[str, Any]:
@@ -40,6 +51,13 @@ def _positive(value: Any, name: str) -> float:
     result = float(value)
     if result <= 0.0:
         raise ValueError(f"{name} must be greater than zero")
+    return result
+
+
+def _positive_int(value: Any, name: str) -> int:
+    result = int(value)
+    if result <= 0 or float(value) != result:
+        raise ValueError(f"{name} must be a positive integer")
     return result
 
 
@@ -56,6 +74,21 @@ def load_config(config_path: str | Path) -> SimulationConfig:
     simulation = _mapping(raw.get("simulation"), "simulation")
     viewer_raw = _mapping(raw.get("viewer"), "viewer")
     control = _mapping(raw.get("control"), "control")
+
+    depth_camera = None
+    if raw.get("depth_camera") is not None:
+        depth_raw = _mapping(raw["depth_camera"], "depth_camera")
+        if bool(depth_raw.get("enabled", True)):
+            depth_camera = DepthCameraConfig(
+                camera_name=str(depth_raw["camera_name"]),
+                topic=str(depth_raw["topic"]),
+                frame_id=str(depth_raw["frame_id"]),
+                width=_positive_int(depth_raw["width"], "depth_camera.width"),
+                height=_positive_int(depth_raw["height"], "depth_camera.height"),
+                frequency_hz=_positive(
+                    depth_raw["frequency_hz"], "depth_camera.frequency_hz"
+                ),
+            )
 
     scene_path = Path(str(raw["scene"]))
     if not scene_path.is_absolute():
@@ -88,4 +121,5 @@ def load_config(config_path: str | Path) -> SimulationConfig:
             azimuth=float(viewer_raw["azimuth"]),
             elevation=float(viewer_raw["elevation"]),
         ),
+        depth_camera=depth_camera,
     )

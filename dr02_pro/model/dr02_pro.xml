@@ -67,6 +67,10 @@
             <geom size="0.1 0.115 0.055" pos="-0.025 0 0" type="box" rgba="0.75294 0.75294 0.75294 1"/>
             <geom size="0.125 0.125 0.09" pos="0 0 0.158" type="box" rgba="0.75294 0.75294 0.75294 1"/>
             <geom size="0.1 0.12 0.03" pos="-0.01 0 0.29" type="box" rgba="0.75294 0.75294 0.75294 1"/>
+            <!-- URDF d435_front_joint: xyz="0.12559 0.0175 0.078407", rpy="0 1.0472 0". -->
+            <!-- The optical camera looks along R_y(60deg) * body +X. -->
+            <!-- Match the Isaac camera's 62-degree vertical field of view. -->
+            <camera name="front" pos="0.12559 0.0175 0.078407" quat="0.683013 0.183013 -0.183013 -0.683013" fovy="62"/>
             <body name="left_shoulder_y_link" pos="-0.02 0.22315 0.235">
               <inertial pos="0.001479 -0.014833 0.000165" quat="0.535109 0.551574 -0.443626 0.461108" mass="1.40044" diaginertia="0.00199718 0.00199195 0.00101788"/>
               <joint name="left_shoulder_y_joint" pos="0 0 0" axis="0 1 0" range="-3.8397 1.5708" actuatorfrcrange="-137 137"/>

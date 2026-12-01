@@ -63,7 +63,10 @@ Whole mode requires a world with collidable ground. Upper mode can run with the 
 | Simulator to SDK | `/JOINTS_DATA` | `drdds/msg/Joints` |
 | Simulator to SDK | `/IMU_DATA_HEAD` | `sensor_msgs/msg/Imu` |
 | Simulator to SDK | `/IMU_DATA_BASE` | `sensor_msgs/msg/Imu` |
+| Simulator to SDK | `/camera1/camera1/depth/image_rect_raw` | `sensor_msgs/msg/Image` |
 
 The current simulation publishes the modeled Base IMU data to both IMU Topics. Both messages use `base_link` as their frame.
 
 The SDK exposes 31 joints while the MuJoCo model has 29 actuators. The final two SDK joints are virtual joints and are published as zero-valued state entries; they do not duplicate physical joint state.
+
+The front-camera depth image uses `16UC1` encoding with millimetric pixel values. Its default resolution is 128×96 and its publishing rate is 30 Hz. To match the real-camera configuration, the topic intentionally uses the same name as the real RealSense depth stream, allowing simulation and real-robot deployment to use the same SDK subscription configuration. The topic, frame, resolution, and rate can be changed in the `depth_camera` section of `config.yaml`.

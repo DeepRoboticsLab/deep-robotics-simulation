@@ -15,6 +15,7 @@ from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Imu
 
+from depth_camera import DepthCameraBridge
 from sim_config import SimulationConfig, load_config
 from simulator import MuJoCoSimulator
 
@@ -85,6 +86,11 @@ class DR2ProSimulation(Node):
         self._paused_for_timeout = False
         self._frame_id = 0
         self._stop_requested = False
+        self.depth_camera: DepthCameraBridge | None = None
+        if config.depth_camera is not None:
+            self.depth_camera = DepthCameraBridge(
+                self, self.model, self.data, config.depth_camera
+            )
 
         state_qos = QoSProfile(
             history=HistoryPolicy.KEEP_LAST,
@@ -108,9 +114,13 @@ class DR2ProSimulation(Node):
             1.0 / self.config.publish_frequency_hz, self._publish_state
         )
 
+        depth_status = (
+            config.depth_camera.topic if config.depth_camera is not None else "disabled"
+        )
         self.get_logger().info(
             f"DR02 Pro simulation ready in {self.control_mode} mode: "
-            "/JOINTS_CMD -> /JOINTS_DATA, /IMU_DATA_HEAD, /IMU_DATA_BASE"
+            "/JOINTS_CMD -> /JOINTS_DATA, /IMU_DATA_HEAD, /IMU_DATA_BASE; "
+            f"front depth: {depth_status}"
         )
 
     def _validate_model(self) -> None:
@@ -304,6 +314,8 @@ class DR2ProSimulation(Node):
                 if not self.simulator.sync_viewer():
                     break
         finally:
+            if self.depth_camera is not None:
+                self.depth_camera.close()
             self.simulator.close()
 
 

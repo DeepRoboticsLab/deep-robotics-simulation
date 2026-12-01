@@ -13,6 +13,16 @@ control:
   # default resolves to whole for DR02 Pro.
   mode: default  # default | whole | upper
 
+depth_camera:
+  # Match the filtered real front-camera stream consumed by RLControlDepthState.
+  enabled: true
+  camera_name: front
+  topic: /camera1/camera1/depth/image_rect_raw
+  frame_id: camera1_depth_optical_frame
+  width: 128
+  height: 96
+  frequency_hz: 30.0
+
 viewer:
   # Launch the MuJoCo viewer.
   enabled: true

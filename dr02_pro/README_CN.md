@@ -60,7 +60,10 @@ whole 模式必须使用带碰撞地面的 world。upper 模式可以仅加载�
 | 仿真到 SDK | `/JOINTS_DATA` | `drdds/msg/Joints` |
 | 仿真到 SDK | `/IMU_DATA_HEAD` | `sensor_msgs/msg/Imu` |
 | 仿真到 SDK | `/IMU_DATA_BASE` | `sensor_msgs/msg/Imu` |
+| 仿真到 SDK | `/camera1/camera1/depth/image_rect_raw` | `sensor_msgs/msg/Image` |
 
 当前仿真将模型中的 Base IMU 数据同时发布到两个 IMU Topic，两条消息的坐标系均为 `base_link`。
 
 SDK 定义 31 个关节，MuJoCo 模型包含 29 个执行器。最后两个 SDK 关节为虚拟关节，状态发布时填充为 0，不复制任何物理关节状态。
+
+前置相机深度图使用 `16UC1` 编码，像素值以毫米为单位；默认分辨率为 128×96，发布频率为 30 Hz。为与实机配置对齐，该话题沿用实机 RealSense 深度流的话题名称，使仿真和实机可以使用相同的 SDK 订阅配置。话题、坐标系、分辨率和频率可在 `config.yaml` 的 `depth_camera` 配置段中修改。
